@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Radar de Oportunidades Comerciales · Demostración</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f8f7;color:#132e36;font:16px/1.55 system-ui,sans-serif}main{width:min(990px,91%);margin:auto;padding:30px 0}
+header,section,aside{display:flex;align-items:center;justify-content:space-between;gap:15px;flex-wrap:wrap}header{padding-bottom:20px;border-bottom:1px solid #cbdad8;font-size:14px}header b{display:flex;gap:10px;align-items:center}header span{font-size:13px;background:#d9f0e8;padding:5px 12px;border-radius:20px;color:#125744}
+h1{font-size:clamp(33px,5vw,54px);line-height:1.08;letter-spacing:-.045em;margin:38px 0 16px;max-width:700px}p{max-width:730px;color:#425961;margin:0 0 22px}article{background:white;padding:clamp(12px,3vw,30px);border:1px solid #d8e0df;border-radius:18px;margin:30px 0}h2{font-size:20px;margin:0}label,small,footer{font-size:14px;color:#496169}select{font:inherit;font-weight:600;color:#18443e;background:#f6faf9;padding:8px;border:1px solid #bacfc9;border-radius:8px;margin-left:6px}
+table{width:100%;border-collapse:collapse;text-align:right;font-size:15px;margin:16px 0}th,td{padding:13px 4px;border-bottom:1px solid #e3ece9}th:first-child,td:first-child{text-align:left;width:45%}th{font-size:13px;font-weight:550;color:#536976}td{font-variant-numeric:tabular-nums}td:last-child{font-weight:650}aside{align-items:start;gap:26px}aside div{flex:1 1 290px}aside p{font-size:15px;margin:7px 0 0}footer{border-top:1px solid #cbdad8;margin-top:32px;padding:18px 0}button{cursor:pointer;border:0;background:#106454;color:white;font:600 14px system-ui;padding:11px 16px;border-radius:8px}button:hover{background:#10463c}
+@media(max-width:560px){table,th{font-size:12px}th:first-child,td:first-child{width:36%}th,td{padding:10px 2px}header{gap:8px}select{margin:0}label{display:grid;gap:4px}h1{margin-top:25px}}
+</style>
+</head>
+<body><main>
+<header><b><svg width="32" height="32" viewBox="0 0 36 36" aria-hidden="true" fill="none" stroke="#106454" stroke-width="2"><circle cx="18" cy="18" r="16"/><circle cx="18" cy="18" r="10"/><path d="M18 18L30 6M18 18V2" /><circle cx="11" cy="23" r="2" fill="#106454"/></svg>Radar de Oportunidades Comerciales</b><span>Demostración con datos ficticios</span></header>
+<h1>¿Qué productos subieron de puesto esta semana?</h1>
+<p>Herramienta de uso interno para analizar tendencias de búsqueda y comparar los productos más vendidos por categoría en Mercado Libre Argentina.</p>
+<article>
+<section><h2>Comparación semanal</h2><label>Categoría <select id="rubro"><option>Mascotas</option><option>Cortinas</option></select></label></section>
+<table aria-label="Puestos de ejemplo por semana"><thead><tr><th>Producto</th><th>Semana 1</th><th>Semana 2</th><th>Cambio</th></tr></thead><tbody id="lista"></tbody></table>
+<p id="terminos" aria-live="polite"></p>
+<section><small>El primer puesto es el más alto. La posición no indica unidades vendidas.</small><button id="csv">Descargar ejemplo CSV</button></section>
+</article>
+<aside><div><h2>Uso previsto</h2><p>Consultar rankings y búsquedas mediante la API de Mercado Libre, registrar la fecha de cada consulta y exportar los resultados para comparar períodos en Excel.</p></div><div><h2>Acceso de lectura</h2><p>La aplicación se limitará a consultar información. No modificará publicaciones ni gestionará ventas, pagos o envíos.</p></div></aside>
+<footer>Proyecto independiente en desarrollo. Esta página utiliza ejemplos locales, sin conexión a la API ni acceso a cuentas.</footer>
+</main><script>
+const datos=[{filas:[['Cepillo autolimpiante',6,2],['Filtro para bebedero',4,4],['Peine de acero',5,8]],busca:'cepillo para gatos · filtro para fuente'}, {filas:[['Unión de cadena',9,3],['Tope transparente',3,5],['Soporte para roller',7,7]],busca:'cadena para roller · soporte de cortina'}];
+const selector=document.getElementById('rubro'),lista=document.getElementById('lista');
+function dibujar(){
+ const d=datos[selector.selectedIndex];lista.replaceChildren();
+ for(const [nombre,a,b] of d.filas){
+  const fila=lista.insertRow();for(const val of [nombre,a,b,a>b?'Subió '+(a-b):a<b?'Bajó '+(b-a):'Igual'])fila.insertCell().textContent=val;
+  fila.lastChild.style.color=a>b?'#007051':a<b?'#964427':'#516878';
+ }
+ document.getElementById('terminos').textContent='Búsquedas de ejemplo — '+d.busca;
+}
+selector.onchange=dibujar;dibujar();
+document.getElementById('csv').onclick=()=>{
+ const filas=datos[selector.selectedIndex].filas.map(f=>['Ficticio',selector.value,...f].join(';'));
+ const url=URL.createObjectURL(new Blob(['\ufeffOrigen;Categoría;Producto;Semana 1;Semana 2\r\n'+filas.join('\r\n')],{type:'text/csv;charset=utf-8'}));
+ const a=document.createElement('a');a.href=url;a.download='ejemplo-radar.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1500);
+};
+</script></body></html>
